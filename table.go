@@ -43,6 +43,7 @@ type Table interface {
 	Min(int) float64
 	Padding(uint) Table
 	Print()
+	ToJSON() ([]byte, error)
 	SetWidth(int) Table
 	SortBy(int) Table
 	Sum(int) float64
@@ -342,7 +343,7 @@ func (t *table) buildColumn(rowIndex, columnIndex int, columnValue Field) string
 	if rowIndex >= 0 {
 		field = pf.Render()
 	}
-	field = truncateRendered(field, t.stats[columnIndex].Len, t.columns[columnIndex].MaxWidth > 0)
+	field = truncateRendered(field, t.stats[columnIndex].Len, t.columns[columnIndex])
 
 	colored := pf.Colorize(field)
 
@@ -515,14 +516,18 @@ func (t *table) widestTruncatableColumn() int {
 	return index
 }
 
-func truncateRendered(s string, width int, ellipsis bool) string {
-	if !ellipsis || utf8.RuneCountInString(s) <= width {
+func truncateRendered(s string, width int, column Column) string {
+	if column.MaxWidth <= 0 || utf8.RuneCountInString(s) <= width {
 		return s
 	}
 	if width <= 3 {
 		return strings.Repeat(".", width)
 	}
-	return string([]rune(s)[:width-3]) + "..."
+	runes := []rune(s)
+	if column.TruncateLeft {
+		return "..." + string(runes[len(runes)-(width-3):])
+	}
+	return string(runes[:width-3]) + "..."
 }
 
 func (t *table) calculateTableWidth() {

@@ -32,14 +32,16 @@ type Column struct {
 	Name      string
 	// MaxWidth limits a column's rendered width. Values that do not fit are
 	// shortened with an ellipsis when the table is fitted to a width.
-	MaxWidth  int
-	Precision int
-	Scale     int
-	Signed    bool   // prefixes positive numeric values with a plus sign
-	Suffix    string // appended after the rendered value, e.g. "%"
-	Truncate  int
-	Width     int
-	ZeroFill  bool
+	MaxWidth int
+	// TruncateLeft preserves the suffix when MaxWidth requires truncation.
+	TruncateLeft bool
+	Precision    int
+	Scale        int
+	Signed       bool   // prefixes positive numeric values with a plus sign
+	Suffix       string // appended after the rendered value, e.g. "%"
+	Truncate     int
+	Width        int
+	ZeroFill     bool
 }
 
 func (c *Column) SetName(s string) {
